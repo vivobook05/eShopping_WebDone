@@ -1,0 +1,70 @@
+﻿@model eShopping_Web.Models.KhachHang
+@{
+    ViewBag.Title = "Chi tiết khách hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var don = ViewBag.DonHang as IEnumerable<eShopping_Web.Models.DonHang>;
+    decimal tongChiTieu = (decimal)ViewBag.TongChiTieu;
+}
+
+<div class="mb-3">
+    <a href="@Url.Action("KhachHang","Admin")" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">
+                Thông tin khách hàng
+            </div>
+            <div class="card-body">
+                <p><strong>Mã KH:</strong> @Model.MaKH</p>
+                <p><strong>Họ tên:</strong> @Model.HoTen</p>
+                <p><strong>SĐT:</strong> @Model.DienThoai</p>
+                <p><strong>Email:</strong> @Model.Email</p>
+                <p><strong>Địa chỉ:</strong> @Model.DiaChi</p>
+                <hr />
+                <p>
+                    <strong>Tổng chi tiêu:</strong>
+                    <span class="text-success fw-bold">
+                        @String.Format("{0:N0} đ", tongChiTieu)
+                    </span>
+                </p>
+                <p><strong>Số đơn đã mua:</strong> @don.Count()</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">
+                Lịch sử đơn hàng
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in don)
+                        {
+                            <tr>
+                                <td>#@d.MaDH</td>
+                                <td>@d.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end">@String.Format("{0:N0} đ", d.TongTien)</td>
+                                <td>@d.MaTrangThai</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

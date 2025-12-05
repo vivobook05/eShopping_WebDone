@@ -1,0 +1,67 @@
+﻿@model eShopping_Web.Models.SanPham
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3 class="fw-bold text-primary mb-4">✏ Sửa sản phẩm: @Model.TenSP</h3>
+
+@using (Html.BeginForm("SuaSanPham", "Admin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.HiddenFor(m => m.MaSP)
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <!-- CỘT TRÁI -->
+        <div class="col-md-6">
+
+            <label class="fw-bold">Tên sản phẩm</label>
+            @Html.TextBoxFor(m => m.TenSP, new { @class = "form-control mb-3" })
+
+            <label class="fw-bold">Giá bán</label>
+            @Html.TextBoxFor(m => m.DonGia, new { @type = "number", @class = "form-control mb-3" })
+
+            <label class="fw-bold">Tồn kho</label>
+            @Html.TextBoxFor(m => m.SoLuongTon, new { @type = "number", @class = "form-control mb-3" })
+
+            <label class="fw-bold">Hãng sản xuất</label>
+            @Html.TextBoxFor(m => m.HangSX, new { @class = "form-control mb-3" })
+
+            <label class="fw-bold">Mô tả</label>
+            @Html.TextAreaFor(m => m.MoTa, new { @class = "form-control mb-3", rows = 4 })
+
+            <label class="fw-bold">Thông số kỹ thuật</label>
+            @Html.TextAreaFor(m => m.ThongSo, new { @class = "form-control mb-3", rows = 4 })
+        </div>
+
+        <!-- CỘT PHẢI -->
+        <div class="col-md-6">
+
+            <label class="fw-bold">Ảnh chính hiện tại</label>
+            <img src="@Model.HinhAnh" class="img-thumbnail mb-3" style="width:100%;max-height:300px;object-fit:cover;" />
+
+            <label class="fw-bold mt-3">Đổi ảnh chính</label>
+            <input type="file" name="ImageUpload" class="form-control mb-4" />
+
+            <label class="fw-bold mt-3">Ảnh phụ hiện tại</label>
+            <div class="row">
+                @foreach (var img in ViewBag.AnhPhu)
+                {
+                    <div class="col-4 mb-3 text-center">
+                        <img src="@img.HinhAnh" class="img-thumbnail" style="height:100px;object-fit:cover;" />
+                        <a class="btn btn-danger btn-sm mt-2"
+                           href="@Url.Action("XoaAnhPhu","Admin", new { id = img.MaHinh })"
+                           onclick="return confirm('Xóa ảnh này?')">
+                            Xóa
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <label class="fw-bold mt-3">Thêm ảnh phụ mới</label>
+            <input type="file" name="ImageList" class="form-control" multiple />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary px-4 mt-4">Cập nhật</button>
+    <a href="@Url.Action("SanPham","Admin")" class="btn btn-secondary px-4 mt-4">Quay lại</a>
+}

@@ -1,0 +1,155 @@
+﻿@model eShopping_Web.Models.SanPham
+<link href="~/Content/ChiTiet.css" rel="stylesheet" />
+
+<div class="product-detail container py-4">
+
+    <!-- ================= ROW SẢN PHẨM ================= -->
+    <div class="row">
+
+        <!-- ========== CỘT TRÁI: HÌNH ẢNH ========== -->
+        <div class="col-lg-6 text-center">
+
+            <div class="main-img-box">
+                <img src="@Model.HinhAnh" id="mainImage" class="main-img" />
+            </div>
+
+            <div class="thumb-list mt-3">
+                <img src="@Model.HinhAnh" class="thumb active-thumb" onclick="changeImage(this)" />
+
+                @if (ViewBag.AnhPhu != null)
+                {
+                    foreach (var img in ViewBag.AnhPhu)
+                    {
+                        <img src="@img.HinhAnh" class="thumb" onclick="changeImage(this)" />
+                    }
+                }
+            </div>
+
+        </div>
+
+        <!-- ========== CỘT PHẢI: THÔNG TIN ========== -->
+        <div class="col-lg-6">
+
+            <h2 class="fw-bold">@Model.TenSP</h2>
+            <p class="text-muted mb-1">
+                Mã sản phẩm: <b>@Model.MaSP</b>
+            </p>
+
+            <div class="price-tag">
+                @String.Format("{0:N0} đ", Model.DonGia)
+            </div>
+
+            <div class="rating-box mb-2">
+                <span class="stars">
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-regular fa-star text-warning"></i>
+                </span>
+                <span class="text-muted">(120 đánh giá)</span>
+            </div>
+
+            <div class="stock-box mb-3">
+                @if (Model.SoLuongTon > 0)
+                {
+                    <span class="text-success fw-bold">✔ Còn hàng: @Model.SoLuongTon</span>
+                }
+                else
+                {
+                    <span class="text-danger fw-bold">✖ Hết hàng</span>
+                }
+            </div>
+
+            <p><b>Hãng sản xuất:</b> @Model.HangSX</p>
+            <p><b>Mô tả:</b> @Model.MoTa</p>
+            <p><b>Thông số kỹ thuật:</b> @Model.ThongSo</p>
+
+            <button class="btn btn-them-gio mt-3" data-id="@Model.MaSP">
+                <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng
+            </button>
+
+        </div>
+    </div> <!-- 🔥 Đóng đúng vị trí row -->
+    <div class="related-box mt-5">
+        <h3 class="related-title">Sản phẩm liên quan</h3>
+
+        <div class="related-grid">
+            @foreach (var sp in ViewBag.RelatedProducts as List<eShopping_Web.Models.SanPham>)
+            {
+                <a href="/SanPham/ChiTiet/@sp.MaSP" class="related-item">
+                    <div class="related-img-wrap">
+                        <img src="@sp.HinhAnh" />
+                    </div>
+
+                    <div class="related-name">@sp.TenSP</div>
+
+                    <div class="related-price">
+                        @String.Format("{0:N0} đ", sp.DonGia)
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+
+</div> <!-- 🔥 ĐÚNG LÀ ĐÓNG product-detail -->
+<div id="toastChiTiet" class="toast-ct"></div>
+
+<script>
+    function changeImage(el) {
+        document.getElementById("mainImage").src = el.src;
+
+        document.querySelectorAll(".thumb").forEach(x => x.classList.remove("active-thumb"));
+        el.classList.add("active-thumb");
+    }
+</script>
+<script>
+    function Toast(message) {
+        let box = document.getElementById("toastChiTiet");
+
+        let div = document.createElement("div");
+        div.className = "toast-ct-item";
+        div.innerHTML = `
+        <i class="fa-solid fa-circle-check"></i>
+        ${message}
+    `;
+
+        box.appendChild(div);
+
+        setTimeout(() => {
+            div.remove();
+        }, 3000);
+    }
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const btnAdd = document.querySelector(".btn-them-gio");
+
+        btnAdd.addEventListener("click", function () {
+
+            let maSP = this.getAttribute("data-id");
+
+            fetch("/GioHang/ThemVaoGio", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ maSP: maSP })
+            })
+                .then(res => res.json())
+                .then(data => {
+
+                    if (data.status) {
+                        Toast("Đã thêm vào giỏ!");
+                    } else {
+                        Toast(data.message);
+                    }
+
+                })
+                .catch(err => console.error(err));
+
+        });
+
+    });
+</script>

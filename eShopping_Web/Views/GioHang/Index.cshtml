@@ -1,0 +1,159 @@
+﻿@model List<eShopping_Web.Models.CartItem>
+
+@{
+    ViewBag.Title = "Giỏ hàng của bạn";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Tính tổng tiền cả giỏ hàng
+    decimal tongTienGioHang = 0;
+    if (Model != null && Model.Any())
+    {
+        tongTienGioHang = Model.Sum(x => x.ThanhTien);
+    }
+}
+
+<div class="container mt-5 mb-5">
+    <h2 class="mb-4 text-center fw-bold text-primary">
+        <i class="fa fa-shopping-cart"></i> Giỏ hàng của bạn
+    </h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 shadow-sm bg-white rounded">
+            <img src="https://cdn-icons-png.flaticon.com/512/2038/2038854.png" width="100" class="mb-3 opacity-50" />
+            <h4 class="text-muted">Giỏ hàng đang trống!</h4>
+            <p class="text-secondary">Bạn chưa thêm sản phẩm nào vào giỏ hàng.</p>
+            <a href="/" class="btn btn-primary mt-2 px-4 py-2 fw-bold">
+                <i class="fa fa-arrow-left"></i> Quay lại mua sắm
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover table-bordered align-middle mb-0 bg-white">
+                <thead class="bg-primary text-white text-center">
+                    <tr>
+                        <th class="py-3">Hình ảnh</th>
+                        <th class="py-3">Tên sản phẩm</th>
+                        <th class="py-3">Đơn giá</th>
+                        <th class="py-3" style="width: 120px;">Số lượng</th>
+                        <th class="py-3">Thành tiền</th>
+                        <th class="py-3">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <img src="@Model[i].HinhAnh" class="img-thumbnail rounded" style="width: 70px; height: 70px; object-fit: cover;" />
+                            </td>
+                            <td class="fw-semibold">
+                                <a href="/SanPham/ChiTiet/@Model[i].MaSP" class="text-decoration-none text-dark">
+                                    @Model[i].TenSP
+                                </a>
+                            </td>
+                            <td class="text-end text-secondary">
+                                @Model[i].DonGia.ToString("N0") đ
+                            </td>
+                            <td>
+                                <!-- Thêm class ajax-qty để bắt sự kiện -->
+                                <input type="number" min="1"
+                                       class="form-control text-center fw-bold ajax-qty"
+                                       value="@Model[i].SoLuong"
+                                       data-id="@Model[i].MaSP" />
+                            </td>
+
+                            <td class="text-end fw-bold text-primary" id="thanhtien-@Model[i].MaSP">
+                                @Model[i].ThanhTien.ToString("N0") đ
+                            </td>
+
+                            <td class="text-center">
+                                <a href="@Url.Action("Xoa", "GioHang", new { maSP = Model[i].MaSP })"
+                                   class="btn btn-outline-danger btn-sm"
+                                   title="Xóa sản phẩm"
+                                   onclick="return confirm('Bạn có chắc muốn xóa @Model[i].TenSP khỏi giỏ hàng?');">
+                                    <i class="fa fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="bg-light">
+                    <tr>
+                        <td colspan="4" class="text-end fw-bold fs-5 py-3">TỔNG CỘNG:</td>
+                        <td colspan="2" class="text-end fw-bold fs-4 text-danger py-3" id="tongtien-giohang">
+                            @tongTienGioHang.ToString("N0") đ
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 p-3 bg-light rounded shadow-sm">
+            <a href="/" class="btn btn-outline-secondary fw-semibold">
+                <i class="fa fa-arrow-left"></i> Tiếp tục mua
+            </a>
+
+            <div>
+                <a href="@Url.Action("ThanhToan", "DatHang")" class="btn btn-success">
+                    Thanh toán ✔
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Thêm thư viện SweetAlert2 và jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        // Bắt sự kiện khi người dùng thay đổi ô số lượng
+        $('.ajax-qty').on('change', function () {
+
+            var input = $(this);
+            var id = input.data('id');      // Lấy Mã SP
+            var sl = input.val();           // Lấy Số lượng mới
+
+            // Nếu nhập < 1 thì reset về 1
+            if (sl < 1) {
+                sl = 1;
+                input.val(1);
+            }
+
+            // Gửi AJAX về server
+            $.ajax({
+                url: '/GioHang/CapNhatSoLuongItem',
+                type: 'POST',
+                data: { maSP: id, soLuong: sl },
+                success: function (res) {
+                    if (res.status) {
+                        // TRƯỜNG HỢP THÀNH CÔNG (Đủ hàng)
+                        // Cập nhật Thành tiền dòng đó + Tổng tiền
+                        $('#thanhtien-' + id).text(res.thanhTien);
+                        $('#tongtien-giohang').text(res.tongTien);
+                    } else {
+                        // TRƯỜNG HỢP THẤT BẠI (Hết hàng/Không đủ tồn kho)
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Thông báo',
+                            text: res.message, // Hiển thị thông báo từ Controller
+                            confirmButtonText: 'Đã hiểu'
+                        });
+
+                        // Reset số lượng trong ô input về mức tối đa kho có
+                        if (res.maxStock) {
+                            input.val(res.maxStock);
+                        }
+                    }
+                },
+                error: function () {
+                    Swal.fire('Lỗi', 'Không thể kết nối tới máy chủ', 'error');
+                }
+            });
+        });
+    });
+</script>

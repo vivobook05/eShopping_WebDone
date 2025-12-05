@@ -1,0 +1,188 @@
+﻿@model eShopping_Web.Models.DonHang
+@using eShopping_Web.Models
+
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+
+    decimal tongTien = Model.TongTien ;
+    string khuVuc = Model.KhuVucGiaoHang != null ? Model.KhuVucGiaoHang.TenKhuVuc : "";
+    string hinhThucGiao = Model.HinhThucGiao == 1
+        ? "Giao thường"
+        : (Model.HinhThucGiao == 2 ? "Chuyển phát nhanh" : "Giao trong ngày");
+}
+
+<div class="container my-5">
+    <div class="order-success-card shadow-lg border-0 mx-auto">
+        <!-- HEADER -->
+        <div class="order-success-header text-white d-flex align-items-center">
+            <div class="me-3">
+                <div class="check-icon-wrap">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+            </div>
+            <div>
+                <h2 class="mb-1 fw-bold">Đặt hàng thành công!</h2>
+                <p class="mb-0">Cảm ơn @Model.KhachHang.HoTen đã mua sắm tại eShopping 💛</p>
+            </div>
+        </div>
+
+        <!-- BODY -->
+        <div class="order-success-body p-4 p-md-5">
+            <div class="row g-4">
+                <!-- THÔNG TIN ĐƠN HÀNG -->
+                <div class="col-lg-6">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-regular fa-file-lines me-1"></i> Thông tin đơn hàng
+                    </h5>
+
+                    <div class="info-box mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Mã đơn hàng:</span>
+                            <span class="fw-bold">
+                                <a href="@Url.Action("ChiTiet","DatHang", new { id = Model.MaDH })" class="order-link">
+                                    #@Model.MaDH
+                                </a>
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Ngày đặt:</span>
+                            <span>@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Hình thức giao:</span>
+                            <span>@hinhThucGiao</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Khu vực giao:</span>
+                            <span>@khuVuc</span>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5">Tổng tiền:</span>
+                            <span class="fw-bold fs-4 text-danger">
+                                @String.Format("{0:N0} đ", tongTien)
+                            </span>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">
+                        <i class="fa-solid fa-location-dot me-1"></i> Thông tin giao hàng
+                    </h6>
+                    <div class="info-box">
+                        <p class="mb-1"><strong>Người nhận:</strong> @Model.NguoiNhan</p>
+                        <p class="mb-1"><strong>SĐT:</strong> @Model.SDTNhan</p>
+                        <p class="mb-0"><strong>Địa chỉ:</strong> @Model.DiaChiNhan</p>
+                    </div>
+                </div>
+
+                <!-- SẢN PHẨM ĐÃ MUA -->
+                <div class="col-lg-6">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-solid fa-cart-shopping me-1"></i> Sản phẩm đã mua
+                    </h5>
+
+                    <div class="table-responsive info-box">
+                        <table class="table table-borderless align-middle mb-0">
+                            <thead>
+                                <tr class="border-bottom">
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center" style="width:70px;">SL</th>
+                                    <th class="text-end" style="width:130px;">Đơn giá</th>
+                                    <th class="text-end" style="width:150px;">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ct in Model.ChiTietDonHang)
+                                {
+                                    <tr>
+                                        <td>@ct.SanPham.TenSP</td>
+                                        <td class="text-center">@ct.SoLuong</td>
+                                        <td class="text-end">
+                                            @String.Format("{0:N0} đ", ct.DonGia)
+                                        </td>
+                                        <td class="text-end fw-bold text-danger">
+                                            @String.Format("{0:N0} đ", ct.DonGia * ct.SoLuong)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="small text-muted mt-2">
+                        * Đơn hàng sẽ được xác nhận và giao trong thời gian sớm nhất.
+                        Bạn có thể xem lại chi tiết trong mục <strong>Đơn hàng của tôi</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="text-center mt-4 pt-3 border-top">
+                <a href="@Url.Action("Index","TrangChu")" class="btn btn-primary btn-lg me-2 mb-2">
+                    <i class="fa-solid fa-house me-1"></i> Quay về trang chủ
+                </a>
+                <a href="@Url.Action("DonHangCuaToi","DatHang")" class="btn btn-outline-secondary btn-lg mb-2">
+                    <i class="fa-solid fa-list-ul me-1"></i> Xem đơn hàng của tôi
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .order-success-card {
+        max-width: 1050px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #ffffff;
+        animation: fadeInUp .4s ease-out;
+    }
+
+    .order-success-header {
+        padding: 18px 28px;
+        background: linear-gradient(90deg, #198754, #1c935e);
+    }
+
+    .check-icon-wrap {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #198754;
+        font-size: 26px;
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.3);
+    }
+
+    .order-success-body {
+        background: #f7f9fb;
+    }
+
+    .info-box {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 14px 16px;
+        border: 1px solid #e3e6ef;
+    }
+
+    .order-link {
+        text-decoration: none;
+        color: #0d6efd;
+    }
+    .order-link:hover {
+        text-decoration: underline;
+    }
+
+    keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

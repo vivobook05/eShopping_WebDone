@@ -1,0 +1,539 @@
+﻿@using eShopping_Web.Models
+@{
+    ViewBag.Title = "Thanh toán";
+
+    decimal tien = ViewBag.TienHang != null ? (decimal)ViewBag.TienHang : 0M;
+
+    var gioHang = ViewBag.GioHang as IEnumerable<CartItem> ?? new List<CartItem>();
+}
+
+<div class="container mt-5 mb-5">
+
+    <form method="post">
+
+        <div class="row">
+
+            <!-- ========== CỘT TRÁI: FORM 1–2–3 ========== -->
+            <div class="col-lg-8">
+
+                <!-- 1. KHU VỰC GIAO HÀNG -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-dark text-white fw-bold">
+                        1. Chọn khu vực giao hàng
+                    </div>
+
+                    <div class="card-body">
+                        <select name="maKV" class="form-select form-select-lg" required>
+                            @foreach (var kv in ViewBag.KhuVuc)
+                            {
+                                <option value="@kv.MaKV">@kv.TenKhuVuc</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 2. HÌNH THỨC GIAO -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-dark text-white fw-bold">
+                        2. Chọn hình thức giao
+                    </div>
+
+                    <div class="card-body">
+                        <select name="hinhThucGiao" class="form-select form-select-lg" required>
+
+                            <option value="1">
+                                Giao thường (+ @String.Format("{0:N0} đ", ViewBag.PhiThuong ?? 0))
+                            </option>
+
+                            <option value="2" @(tien < 1000000 ? "disabled" : "")>
+                                Chuyển phát nhanh
+                                @(tien >= 1000000 ? " (Miễn phí)" : " (Yêu cầu ≥ 1.000.000đ)")
+                            </option>
+
+                            <option value="3" @(tien < 5000000 ? "disabled" : "")>
+                                Nhanh trong ngày
+                                @(tien >= 5000000 ? " (Miễn phí)" : " (Yêu cầu ≥ 5.000.000đ)")
+                            </option>
+
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ========== 3. THÔNG TIN NGƯỜI ĐẶT & NGƯỜI NHẬN ========== -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-dark text-white fw-bold">
+                        3. Thông tin đặt hàng & người nhận
+                    </div>
+
+                    <div class="card-body">
+
+                        <!-- THÔNG TIN NGƯỜI ĐẶT (LOCKED) -->
+                        <h6 class="fw-bold mb-2 text-primary">Thông tin người đặt (tự động)</h6>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <input class="form-control" value="@Session["TenKH"]" disabled />
+                            </div>
+                            <div class="col-md-4">
+                                <input class="form-control" value="@Session["UserEmail"]" disabled />
+                            </div>
+                            <div class="col-md-4">
+                                <input class="form-control" value="@Session["UserPhone"]" disabled />
+                            </div>
+                        </div>
+
+                        <!-- CHỌN NGƯỜI NHẬN -->
+                        <h6 class="fw-bold mb-2 text-primary">Người nhận hàng</h6>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="typeReceive" id="nhanTu" value="tu" checked>
+                            <label class="form-check-label" for="nhanTu">Tôi là người nhận</label>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="typeReceive" id="nhanKhac" value="khac">
+                            <label class="form-check-label" for="nhanKhac">Người khác nhận</label>
+                        </div>
+
+                        <!-- THÔNG TIN NGƯỜI NHẬN (TỰ ĐIỀN HOẶC POPUP) -->
+                        <div id="thongTinNguoiNhan">
+                            <input type="hidden" id="nguoiNhan" name="nguoiNhan" value="@Session["TenKH"]" />
+                            <input type="hidden" id="diaChiNhan" name="diaChiNhan" value="@Session["UserAddress"]" />
+                            <input type="hidden" id="sdtNhan" name="sdtNhan" value="@Session["UserPhone"]" />
+
+                            <p class="text-muted">
+                                <b>Người nhận:</b> <span id="txtNguoiNhan">@Session["TenKH"]</span><br>
+                                <b>Điện thoại:</b> <span id="txtSdtNhan">@Session["UserPhone"]</span><br>
+                                <b>Địa chỉ:</b> <span id="txtDiaChiNhan">@Session["UserAddress"]</span>
+                            </p>
+                        </div>
+
+                        <button type="button" id="btnNhapNguoiNhan" class="btn btn-outline-primary d-none">
+                            Nhập thông tin người nhận khác
+                        </button>
+
+                    </div>
+                </div>
+                <!-- POPUP -->
+               <!-- POPUP NHẬP THÔNG TIN NGƯỜI NHẬN -->
+<div id="popupNguoiNhan" class="popup-warning">
+    <div class="popup-content popup-nguoinhan">
+
+        <div class="popup-header-custom">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-user-check me-2"></i>
+                Nhập thông tin người nhận
+            </h4>
+            <button type="button" class="btn-close" aria-label="Đóng"
+                    onclick="closePopup()"></button>
+        </div>
+
+        <div class="popup-body-custom">
+            <input id="popupTen" class="form-control mb-3" placeholder="Họ tên người nhận" />
+
+            <input id="popupSdt" class="form-control mb-3" placeholder="Số điện thoại" />
+
+            <input id="popupDiaChi" class="form-control mb-3" placeholder="Địa chỉ nhận hàng" />
+        </div>
+
+        <div class="popup-footer-custom text-end">
+            <button type="button"
+                    class="btn btn-primary px-4 me-2"
+                    onclick="xacNhanNguoiNhan()">
+                Xác nhận
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-danger px-3"
+                    onclick="closePopup()">
+                Đóng
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+                <!-- NÚT SUBMIT -->
+                <div class="text-end mt-3">
+                    <button class="btn btn-success btn-lg px-4">
+                        <i class="fa-solid fa-circle-check"></i> Xác nhận đặt hàng
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- ========== CỘT PHẢI: SẢN PHẨM + THẺ ========== -->
+            <div class="col-lg-4">
+
+                <!-- 4. SẢN PHẨM TRONG ĐƠN HÀNG -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-dark text-white fw-bold">
+                        <i class="fa-solid fa-cart-shopping"></i> Sản phẩm trong đơn hàng
+                    </div>
+
+                    <div class="card-body">
+                        <div class="table-responsive shadow-sm mb-3">
+                            <table class="table table-bordered align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center" style="width:80px">SL</th>
+                                        <th class="text-center" style="width:120px">Đơn giá</th>
+                                        <th class="text-center" style="width:140px">Thành tiền</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @if (!gioHang.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">
+                                                Giỏ hàng đang trống.
+                                            </td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        foreach (var sp in gioHang)
+                                        {
+                                            <tr>
+                                                <td>@sp.TenSP</td>
+                                                <td class="text-center">@sp.SoLuong</td>
+                                                <td class="text-center">@String.Format("{0:N0} đ", sp.DonGia)</td>
+                                                <td class="text-center fw-bold text-danger">
+                                                    @String.Format("{0:N0} đ", sp.ThanhTien)
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="text-end mt-2">
+                            <h5 class="fw-bold text-danger">
+                                Tổng tiền hàng: @String.Format("{0:N0} đ", tien)
+                            </h5>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 5. THANH TOÁN THẺ -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white fw-bold">
+                        <i class="fa-solid fa-credit-card"></i> Thanh toán thẻ
+                    </div>
+
+                    <div class="card-body">
+
+                        <label class="fw-bold mb-2">Loại thẻ</label>
+                        <div class="d-flex gap-3 mb-3">
+                            <label class="card-type" data-card="Visa">
+                                <input type="radio" name="loaiThe" value="Visa" hidden />
+                                <img src="~/Content/images/visa.png" />
+                            </label>
+
+                            <label class="card-type" data-card="MasterCard">
+                                <input type="radio" name="loaiThe" value="MasterCard" hidden />
+                                <img src="~/Content/images/mastercard.png" />
+                            </label>
+
+                            <label class="card-type" data-card="Discover">
+                                <input type="radio" name="loaiThe" value="Discover" hidden />
+                                <img src="~/Content/images/discover.png" />
+                            </label>
+
+                            <label class="card-type" data-card="American">
+                                <input type="radio" name="loaiThe" value="American" hidden />
+                                <img src="~/Content/images/americanexpress.png" />
+                            </label>
+
+                        </div>
+
+                        <input type="hidden" id="loaiThe" name="loaiThe" required />
+
+                        <label>Số thẻ</label>
+                        <input id="soThe" name="soThe" class="form-control mb-2" required />
+
+                        <label>Ngày hết hạn (yyyy-MM-dd)</label>
+                        <input id="ngayHetHan" name="ngayHetHan" type="date" class="form-control mb-2" required />
+
+                        <label>Tên chủ thẻ</label>
+                        <input id="chuThe" name="chuThe" class="form-control mb-2" required />
+
+                        <label>CSV</label>
+                        <input id="csv" name="csv" class="form-control mb-2" required />
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </form>
+
+</div>
+
+
+<!-- ======================= STYLE GIỮ NGUYÊN ======================= -->
+<style>
+    /* Overlay mờ + blur nhẹ riêng cho popup người nhận */
+#popupNguoiNhan.popup-warning {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(3px);
+    display: none;           /* JS sẽ set display = flex */
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+}
+
+/* Khung trắng giữa màn hình */
+#popupNguoiNhan .popup-content.popup-nguoinhan {
+    width: 420px;
+    max-width: 95%;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    padding: 0;
+    overflow: hidden;
+    animation: popupShow 0.25s ease-out;
+}
+
+/* Header của popup */
+.popup-header-custom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: linear-gradient(90deg, #111827, #1f2937);
+    color: #fff;
+    font-weight: 700;
+}
+
+.popup-header-custom h4 {
+    font-size: 1.2rem;
+}
+
+/* Thân popup */
+.popup-body-custom {
+    padding: 18px 18px 6px 18px;
+}
+
+/* Footer nút bấm */
+.popup-footer-custom {
+    padding: 0 18px 14px 18px;
+    border-top: 1px solid #f1f1f1;
+}
+
+/* Nút */
+#popupNguoiNhan .btn-primary {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    font-weight: 600;
+}
+
+#popupNguoiNhan .btn-primary:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+#popupNguoiNhan .btn-outline-danger {
+    font-weight: 500;
+}
+
+/* Giữ animation cũ nhưng mượt hơn chút */
+keyframes popupShow {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+    .card-type {
+        width: 80px;
+        padding: 8px;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #fff;
+    }
+
+    .card-type img { width: 100%; display: block; }
+
+    .card-type.active {
+        border-color: #0d6efd;
+        box-shadow: 0 0 10px rgba(13,110,253,0.5);
+        transform: translateY(-2px);
+    }
+
+    .popup-warning {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .popup-content {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        width: 320px;
+        text-align: center;
+        animation: popupShow 0.3s;
+    }
+
+    keyframes popupShow {
+        from { opacity: 0; transform: scale(0.7); }
+        to { opacity: 1; transform: scale(1); }
+    }
+</style>
+
+
+<!-- ======================= SCRIPT GIỮ NGUYÊN ======================= -->
+<script>
+
+    let selectedCard = "Visa";
+    document.getElementById("loaiThe").value = "Visa";   // ⭐ QUAN TRỌNG
+    document.querySelectorAll(".card-type").forEach(card => {
+        card.addEventListener("click", function () {
+
+            document.querySelectorAll(".card-type").forEach(c => c.classList.remove("active"));
+            this.classList.add("active");
+
+            selectedCard = this.dataset.card;
+            document.getElementById("loaiThe").value = selectedCard;
+
+            let soThe = document.getElementById("soThe");
+            let csv = document.getElementById("csv");
+
+            if (selectedCard === "American") {
+                soThe.maxLength = 15;
+                soThe.placeholder = "Số thẻ American Express (15 số)";
+                csv.maxLength = 4;
+                csv.placeholder = "CSV (4 số)";
+            }
+            else {
+                soThe.maxLength = 16;
+                soThe.placeholder = "Số thẻ (16 số)";
+                csv.maxLength = 3;
+                csv.placeholder = "CSV (3 số)";
+            }
+        });
+    });
+
+
+    document.getElementById("soThe").addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "");
+    });
+
+    document.getElementById("csv").addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, "");
+    });
+
+
+    document.querySelector("form").addEventListener("submit", function (e) {
+
+        let soThe = document.getElementById("soThe").value;
+        let csv = document.getElementById("csv").value;
+
+        if (selectedCard === "American") {
+            if (soThe.length !== 15) {
+                alert("Thẻ American Express phải có 15 số!");
+                e.preventDefault();
+                return;
+            }
+            if (csv.length !== 4) {
+                alert("CSV American Express phải có 4 số!");
+                e.preventDefault();
+                return;
+            }
+        } else {
+            if (soThe.length !== 16) {
+                alert("Thẻ Visa/Master/Discover phải có 16 số!");
+                e.preventDefault();
+                return;
+            }
+            if (csv.length !== 3) {
+                alert("CSV phải có 3 số!");
+                e.preventDefault();
+                return;
+            }
+        }
+    });
+    // CHỌN NGƯỜI NHẬN
+document.getElementById("nhanTu").addEventListener("change", function () {
+    if (this.checked) {
+        document.getElementById("btnNhapNguoiNhan").classList.add("d-none");
+
+        // Set mặc định theo tài khoản
+        document.getElementById("nguoiNhan").value = "@Session["TenKH"]";
+        document.getElementById("diaChiNhan").value = "@Session["UserAddress"]";
+        document.getElementById("sdtNhan").value = "@Session["UserPhone"]";
+
+        document.getElementById("txtNguoiNhan").innerText = "@Session["TenKH"]";
+        document.getElementById("txtDiaChiNhan").innerText = "@Session["UserAddress"]";
+        document.getElementById("txtSdtNhan").innerText = "@Session["UserPhone"]";
+    }
+});
+
+// NGƯỜI KHÁC NHẬN
+document.getElementById("nhanKhac").addEventListener("change", function () {
+    if (this.checked) {
+        document.getElementById("btnNhapNguoiNhan").classList.remove("d-none");
+    }
+});
+
+// MỞ POPUP
+document.getElementById("btnNhapNguoiNhan").addEventListener("click", function () {
+    document.getElementById("popupNguoiNhan").style.display = "flex";
+});
+
+// ĐÓNG POPUP
+function closePopup() {
+    document.getElementById("popupNguoiNhan").style.display = "none";
+}
+
+// XÁC NHẬN NHẬP THÔNG TIN NGƯỜI NHẬN
+function xacNhanNguoiNhan() {
+    let ten = document.getElementById("popupTen").value;
+    let sdt = document.getElementById("popupSdt").value;
+    let dia = document.getElementById("popupDiaChi").value;
+
+    if (!ten || !sdt || !dia) {
+        alert("Vui lòng nhập đầy đủ thông tin người nhận!");
+        return;
+    }
+
+    // GÁN VÀO INPUT ẨN ĐỂ SUBMIT
+    document.getElementById("nguoiNhan").value = ten;
+    document.getElementById("diaChiNhan").value = dia;
+    document.getElementById("sdtNhan").value = sdt;
+
+    // CẬP NHẬT HIỂN THỊ
+    document.getElementById("txtNguoiNhan").innerText = ten;
+    document.getElementById("txtDiaChiNhan").innerText = dia;
+    document.getElementById("txtSdtNhan").innerText = sdt;
+
+    closePopup();
+}
+
+</script>
+<!-- -->

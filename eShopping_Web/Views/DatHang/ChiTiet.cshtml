@@ -1,0 +1,107 @@
+﻿@model eShopping_Web.Models.DonHang
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+
+<div class="container mt-4 mb-5">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Chi tiết đơn hàng #@Model.MaDH</h2>
+        <p class="text-muted">Ngày đặt: @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+
+    <!-- THÔNG TIN NGƯỜI NHẬN -->
+    <div class="order-box mb-4">
+        <h5 class="box-title">Thông tin giao hàng</h5>
+
+        <p><b>Người nhận:</b> @Model.NguoiNhan</p>
+        <p><b>Địa chỉ nhận:</b> @Model.DiaChiNhan</p>
+        <p><b>SĐT nhận:</b> @Model.SDTNhan</p>
+    </div>
+
+    <!-- SẢN PHẨM -->
+    <div class="order-box mb-4">
+        <h5 class="box-title">Sản phẩm</h5>
+
+        <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var ct in Model.ChiTietDonHang)
+                {
+                    <tr>
+                        <td class="text-start">
+                            <b>@ct.SanPham.TenSP</b> <br />
+                            <span class="text-muted small">@ct.SanPham.MaCode</span>
+                        </td>
+
+                        <td>@String.Format("{0:N0} đ", ct.DonGia)</td>
+                        <td>@ct.SoLuong</td>
+
+                        <td class="fw-bold text-danger">
+                            @String.Format("{0:N0} đ", ct.ThanhTien)
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TỔNG TIỀN -->
+    <div class="order-box text-end">
+
+        <p class="mb-1">
+            <b>Tiền hàng:</b> @String.Format("{0:N0} đ", Model.TongTien)
+        </p>
+
+        <p class="mb-1">
+            <b>Phí giao hàng:</b> @String.Format("{0:N0} đ", Model.PhiGiaoHang)
+        </p>
+
+        <h4 class="fw-bold text-success">
+            Tổng tiền: @String.Format("{0:N0} đ", Model.TongTien + Model.PhiGiaoHang)
+        </h4>
+
+    </div>
+
+    <a class="btn btn-secondary mt-4" href="/DatHang/DonHangCuaToi">
+        ← Quay lại danh sách
+    </a>
+
+</div>
+
+
+<!-- ===== STYLE ĐẸP HƠN ===== -->
+<style>
+    .order-box {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .box-title {
+        font-weight: 600;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #eee;
+    }
+
+    table th {
+        background: #f8f9fa;
+        font-weight: 700;
+    }
+
+    td, th {
+        padding: 12px !important;
+        vertical-align: middle !important;
+    }
+</style>

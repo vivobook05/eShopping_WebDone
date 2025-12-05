@@ -1,0 +1,119 @@
+﻿@model eShopping_Web.Models.DonHang
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var chiTiet = ViewBag.ChiTiet as IEnumerable<eShopping_Web.Models.ChiTietDonHang>;
+}
+
+<div class="mb-3">
+    <a href="@Url.Action("DonHang","Admin")" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<div class="container-fluid px-3">
+    <div class="row g-3">
+
+        <!-- ====== CỘT TRÁI ====== -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">
+                    Thông tin đơn hàng
+                </div>
+
+                <div class="card-body">
+
+                    <p><strong>Mã đơn:</strong> #@Model.MaDH</p>
+                    <p><strong>Ngày đặt:</strong> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+
+                    <p>
+                        <strong>Khách hàng (người đặt):</strong><br />
+                        @Model.KhachHang.HoTen
+                    </p>
+
+                    <p>
+                        <strong>SĐT người đặt:</strong><br />
+                        @Model.KhachHang.DienThoai
+                    </p>
+
+                    <p>
+                        <strong>Người nhận:</strong><br />
+                        @Model.NguoiNhan
+                    </p>
+
+                    <p>
+                        <strong>SĐT nhận hàng:</strong><br />
+                        @Model.SDTNhan
+                    </p>
+
+                    <p>
+                        <strong>Địa chỉ nhận:</strong><br />
+                        @Model.DiaChiNhan
+                    </p>
+
+                    <p>
+                        <strong>Tổng tiền:</strong>
+                        <span class="text-success fw-bold">
+                            @String.Format("{0:N0} đ", Model.TongTien)
+                        </span>
+                    </p>
+
+                    <!-- TRẠNG THÁI -->
+                    <form method="post" action="@Url.Action("CapNhatTrangThai","Admin")" class="mt-3">
+                        @Html.Hidden("id", Model.MaDH)
+
+                        <label class="form-label fw-semibold">Trạng thái đơn hàng</label>
+                        <select name="trangThai" class="form-select form-select-sm mb-2">
+
+                            <option value="0" @(Model.MaTrangThai == 0 ? "selected" : "")>Chưa thanh toán</option>
+                            <option value="1" @(Model.MaTrangThai == 1 ? "selected" : "")>Đang xử lý</option>
+                            <option value="2" @(Model.MaTrangThai == 2 ? "selected" : "")>Đang giao</option>
+                            <option value="3" @(Model.MaTrangThai == 3 ? "selected" : "")>Hoàn thành</option>
+                            <option value="4" @(Model.MaTrangThai == 4 ? "selected" : "")>Đã hủy</option>
+
+                        </select>
+
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fa-solid fa-floppy-disk"></i> Cập nhật
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== CỘT PHẢI ====== -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">
+                    Sản phẩm trong đơn
+                </div>
+
+                <div class="card-body p-0" style="max-height: 420px; overflow-y: auto;">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var c in chiTiet)
+                            {
+                                <tr>
+                                    <td>@(c.SanPham != null ? c.SanPham.TenSP : "Sản phẩm không tồn tại")</td>
+                                    <td class="text-center">@c.SoLuong</td>
+                                    <td class="text-end">@String.Format("{0:N0} đ", c.DonGia)</td>
+                                    <td class="text-end">@String.Format("{0:N0} đ", c.ThanhTien)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

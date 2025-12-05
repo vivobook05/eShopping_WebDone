@@ -1,0 +1,110 @@
+﻿@model IEnumerable<eShopping_Web.Models.DonHang>
+
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int tt = 0;
+    int.TryParse(Request["trangThai"], out tt);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Danh sách đơn hàng</h5>
+
+    <form class="d-flex align-items-center" method="get">
+        <span class="me-2">Lọc trạng thái:</span>
+
+        <select name="trangThai" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tất cả</option>
+            <option value="0" @(tt == 0 ? "selected" : "")>Chưa thanh toán</option>
+            <option value="1" @(tt == 1 ? "selected" : "")>Đang xử lý</option>
+            <option value="2" @(tt == 2 ? "selected" : "")>Đang giao</option>
+            <option value="3" @(tt == 3 ? "selected" : "")>Hoàn thành</option>
+            <option value="4" @(tt == 4 ? "selected" : "")>Đã hủy</option>
+        </select>
+    </form>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    // ====== TÍNH TRẠNG THÁI ======
+                    string text = "";
+                    string badgeClass = "";
+
+                    switch (item.MaTrangThai)
+                    {
+                        case 0:
+                            text = "Chưa thanh toán";
+                            badgeClass = "bg-secondary";
+                            break;
+
+                        case 1:
+                            text = "Đang xử lý";
+                            badgeClass = "bg-warning text-dark";
+                            break;
+
+                        case 2:
+                            text = "Đang giao";
+                            badgeClass = "bg-info text-dark";
+                            break;
+
+                        case 3:
+                            text = "Hoàn thành";
+                            badgeClass = "bg-success";
+                            break;
+
+                        case 4:
+                            text = "Đã hủy";
+                            badgeClass = "bg-danger";
+                            break;
+                    }
+
+                    <tr>
+                        <td class="fw-semibold">#@item.MaDH</td>
+
+                        <td>
+                            @(item.KhachHang != null ? item.KhachHang.HoTen : "")
+                            <br />
+                            <small class="text-muted">
+                                @(item.KhachHang != null ? item.KhachHang.DienThoai : "")
+                            </small>
+                        </td>
+
+
+                        <td>@item.NgayDat.ToString("dd/MM/yyyy")</td>
+
+                        <td class="text-end">@String.Format("{0:N0} đ", item.TongTien)</td>
+
+                        <td>
+                            <span class="badge @badgeClass">@text</span>
+                        </td>
+
+                        <td class="text-center">
+                            <a href="@Url.Action("ChiTietDonHang", "Admin", new { id = item.MaDH })"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+</div>

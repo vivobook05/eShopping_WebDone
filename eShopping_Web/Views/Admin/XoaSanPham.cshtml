@@ -1,0 +1,23 @@
+﻿@model eShopping_Web.Models.SanPham
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Xóa sản phẩm";
+}
+
+<div class="container mt-4">
+    <h2 class="text-danger fw-bold">Xóa sản phẩm</h2>
+    <hr />
+
+    <div class="alert alert-warning">
+        <h4>Bạn có chắc chắn muốn xóa sản phẩm?</h4>
+        <p><strong>@Model.TenSP</strong></p>
+        <img src="@Model.HinhAnh" style="max-width:150px" class="img-thumbnail" />
+    </div>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <button class="btn btn-danger">Xóa ngay</button>
+        <a href="/Admin/SanPham" class="btn btn-secondary">Hủy</a>
+    }
+</div>

@@ -1,0 +1,10 @@
+﻿@model IEnumerable<eShopping_Web.Models.NhomSanPham>
+
+@foreach (var item in Model)
+{
+    <li class="nav-item">
+        <a href="/SanPham/DanhSach?maNhom=@item.MaNhom" class="nav-link">
+            @item.TenNhom
+        </a>
+    </li>
+}

@@ -1,0 +1,22 @@
+﻿@model IEnumerable<eShopping_Web.Models.SanPham>
+
+<h2>Kết quả tìm kiếm cho: "@ViewBag.TuKhoa"</h2>
+
+@if (!Model.Any())
+{
+    <p>Không tìm thấy sản phẩm nào.</p>
+}
+
+<div class="row">
+    @foreach (var sp in Model)
+    {
+        <div class="col-md-3 mb-4">
+            <div class="card p-2 shadow-sm">
+                <img src="@sp.HinhAnh" class="img-fluid" />
+                <h5>@sp.TenSP</h5>
+                <p>@String.Format("{0:N0} đ", sp.DonGia)</p>
+                <a href="/SanPham/ChiTiet/@sp.MaSP" class="btn btn-primary btn-sm">Xem</a>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,42 @@
+﻿@model IEnumerable<eShopping_Web.Models.KhachHang>
+@{
+    ViewBag.Title = "Quản lý khách hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h5 class="mb-3">Danh sách khách hàng</h5>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã KH</th>
+                    <th>Họ tên</th>
+                    <th>Điện thoại</th>
+                    <th>Email</th>
+                    <th>Địa chỉ</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model)
+                {
+                    <tr>
+                        <td>@k.MaKH</td>
+                        <td>@k.HoTen</td>
+                        <td>@k.DienThoai</td>
+                        <td>@k.Email</td>
+                        <td>@k.DiaChi</td>
+                        <td class="text-end">
+                            <a href="@Url.Action("ChiTietKhachHang","Admin", new { id = k.MaKH })"
+                               class="btn btn-sm btn-outline-success">
+                                <i class="fa-solid fa-user"></i> Chi tiết
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

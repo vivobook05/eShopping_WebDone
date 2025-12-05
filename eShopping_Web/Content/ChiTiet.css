@@ -1,0 +1,227 @@
+﻿/* ====================== KHUNG TRANG ====================== */
+.product-detail {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.product-detail img {
+    max-width: 100%;
+    display: block;
+}
+
+/* ===================== KHUNG ẢNH CHÍNH ===================== */
+.main-img-box {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 1/1;
+    margin: 0 auto;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f5f5f5;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: .25s ease;
+}
+
+.main-img:hover {
+    transform: scale(1.03);
+}
+
+/* ===================== THUMBNAIL ===================== */
+.thumb-list {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.thumb {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #fff;
+    border: 2px solid transparent;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    cursor: pointer;
+    transition: .2s;
+}
+
+.thumb:hover {
+    border-color: #1e88e5;
+    transform: scale(1.07);
+}
+
+.active-thumb {
+    border-color: #1e88e5 !important;
+}
+
+/* ===================== GIÁ – TIÊU ĐỀ ===================== */
+h2.fw-bold {
+    font-size: 26px;
+}
+
+.price-tag {
+    font-size: 32px;
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+/* ===================== NÚT GIỎ HÀNG ===================== */
+.btn-them-gio {
+    background: #1e88e5 !important;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 26px;
+    font-size: 17px;
+    transition: .2s;
+}
+
+.btn-them-gio:hover {
+    background: #1565c0 !important;
+    transform: translateY(-2px);
+}
+
+/* ===================== SẢN PHẨM LIÊN QUAN ===================== */
+.related-box {
+    margin-top: 45px;
+}
+
+.related-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+/* ⭐ GRID 4 CỘT – HOÀN CHỈNH */
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* ITEM */
+.related-item {
+    display: block;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    text-decoration: none;
+    border: 1px solid #eee;
+    transition: 0.25s ease;
+    color: #333;
+}
+
+.related-item:hover {
+    transform: translateY(-3px);
+    border-color: #2ecc71;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* ẢNH SẢN PHẨM LIÊN QUAN */
+.related-img-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+.related-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* NAME + PRICE */
+.related-name {
+    margin-top: 8px;
+    height: 40px;
+    font-size: 14px;
+    overflow: hidden;
+}
+
+.related-price {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #e74c3c;
+}
+/* FIX ẢNH KHỔNG LỒ PHÁ GRID */
+.related-img-wrap {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f7f7f7;
+}
+
+    .related-img-wrap img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        display: block !important;
+    }
+
+/* FIX ITEM BỊ GIÃN */
+.related-item {
+    max-width: 250px !important;
+    display: block;
+}
+
+/* FIX GRID NẰM DỌC */
+.related-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 20px !important;
+}
+/* ===================== TOAST CHI TIẾT ===================== */
+.toast-ct {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99999;
+}
+
+.toast-ct-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 260px;
+    padding: 14px 20px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0px 4px 20px rgba(0,0,0,0.22);
+    font-size: 16px;
+    font-weight: 500;
+    border-left: 6px solid #4CAF50;
+    animation: toastSlide .4s ease, toastFade .4s ease 2.6s forwards;
+}
+
+    .toast-ct-item i {
+        font-size: 22px;
+        color: #4CAF50;
+    }
+
+@keyframes toastSlide {
+    from {
+        opacity: 0;
+        transform: translateX(60px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastFade {
+    to {
+        opacity: 0;
+        transform: translateX(60px);
+    }
+}

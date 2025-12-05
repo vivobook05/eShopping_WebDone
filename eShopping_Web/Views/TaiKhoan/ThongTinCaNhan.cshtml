@@ -1,0 +1,60 @@
+﻿@model eShopping_Web.Models.KhachHang
+@{
+    ViewBag.Title = "Thông tin cá nhân";
+}
+
+<div class="container mt-5" style="max-width: 700px;">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-dark text-white py-3">
+            <h3 class="mb-0"><i class="fa-solid fa-user"></i> Thông tin cá nhân</h3>
+        </div>
+
+        <div class="card-body p-4">
+
+            @if (TempData["ThongBao"] != null)
+            {
+                <div class="alert alert-success">@TempData["ThongBao"]</div>
+            }
+
+            <form method="post">
+
+                <input type="hidden" name="MaKH" value="@Model.MaKH" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Họ và tên</label>
+                    <input type="text" name="HoTen" class="form-control" value="@Model.HoTen" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ngày sinh</label>
+                    <input type="date" name="NgaySinh" class="form-control" value="@(Model.NgaySinh)/>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">CMND/CCCD</label>
+                    <input type="text" name="CMND" class="form-control" value="@Model.CMND" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số điện thoại</label>
+                    <input type="text" name="DienThoai" class="form-control" value="@Model.DienThoai" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="email" name="Email" class="form-control" value="@Model.Email" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Địa chỉ</label>
+                    <input type="text" name="DiaChi" class="form-control" value="@Model.DiaChi" />
+                </div>
+
+                <button type="submit" class="btn btn-warning w-100 fw-bold">
+                    <i class="fa-solid fa-save"></i> Lưu thay đổi
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+﻿@model IEnumerable<eShopping_Web.Models.SanPham>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+
+    <!-- =============== SIDEBAR =============== -->
+    <div class="col-lg-3">
+        <div class="filter-sidebar">
+
+            <!-- THƯƠNG HIỆU -->
+            <div class="filter-box">
+                <h5 class="filter-title">THƯƠNG HIỆU</h5>
+
+                <label class="filter-item"><input type="checkbox" /> Sunhouse</label>
+                <label class="filter-item"><input type="checkbox" /> Lock&Lock</label>
+                <label class="filter-item"><input type="checkbox" /> Panasonic</label>
+                <label class="filter-item"><input type="checkbox" /> Khác</label>
+            </div>
+
+            <!-- MỨC GIÁ -->
+            <div class="filter-box mt-4">
+                <h5 class="filter-title">MỨC GIÁ</h5>
+
+                <label class="filter-item"><input type="checkbox" /> Dưới 200.000đ</label>
+                <label class="filter-item"><input type="checkbox" /> 200.000 – 500.000đ</label>
+                <label class="filter-item"><input type="checkbox" /> 500.000 – 1.000.000đ</label>
+                <label class="filter-item"><input type="checkbox" /> Trên 1.000.000đ</label>
+            </div>
+
+            <!-- LOẠI -->
+            <div class="filter-box mt-4">
+                <h5 class="filter-title">LOẠI</h5>
+
+                <label class="filter-item"><input type="checkbox" /> Vật dụng nhà bếp</label>
+                <label class="filter-item"><input type="checkbox" /> Vật dụng phòng khách</label>
+                <label class="filter-item"><input type="checkbox" /> Vật dụng gia đình</label>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- =============== PRODUCT LIST =============== -->
+    <div class="col-lg-9">
+
+        <h3 class="fw-bold mb-3">@ViewBag.TenDanhMuc</h3>
+
+        <div class="row g-4">
+            @foreach (var sp in Model)
+            {
+                <div class="col-md-4">
+                    <div class="product-card shadow-sm p-2">
+
+                        <a href="/SanPham/ChiTiet/@sp.MaSP">
+                            <img src="@sp.HinhAnh" class="img-fluid" style="height:220px; object-fit:contain;" />
+                        </a>
+
+                        <div class="p-2">
+                            <h6 class="fw-semibold">@sp.TenSP</h6>
+
+                            <p class="price">@String.Format("{0:N0} đ", sp.DonGia)</p>
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
+
+</div>

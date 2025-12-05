@@ -1,0 +1,206 @@
+﻿@model eShopping_Web.Models.AdminDashboardVM
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-3">
+
+    <!-- ======================= TỔNG QUAN ======================= -->
+    <h3 class="fw-bold mb-4"><i class="fa-solid fa-chart-line text-primary"></i> Tổng quan hệ thống</h3>
+
+    <div class="row g-3">
+
+        <!-- Tổng sản phẩm -->
+        <div class="col-md-3">
+            <div class="card shadow-sm stat-card border-start border-primary border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Sản phẩm</h6>
+                    <h2 class="fw-bold text-primary">@Model.TongSanPham</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng đơn hàng -->
+        <div class="col-md-3">
+            <div class="card shadow-sm stat-card border-start border-info border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Đơn hàng</h6>
+                    <h2 class="fw-bold text-info">@Model.TongDonHang</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tổng khách hàng -->
+        <div class="col-md-3">
+            <div class="card shadow-sm stat-card border-start border-success border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Khách hàng</h6>
+                    <h2 class="fw-bold text-success">@Model.TongKhachHang</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doanh thu -->
+        <div class="col-md-3">
+            <div class="card shadow-sm stat-card border-start border-warning border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Doanh thu</h6>
+                    <h2 class="fw-bold text-warning">
+                        @String.Format("{0:N0} đ", Model.TongDoanhThu)
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= TRẠNG THÁI ĐƠN HÀNG ======================= -->
+    <h4 class="fw-bold mt-4 mb-3"><i class="fa-solid fa-boxes-packing text-primary"></i> Trạng thái đơn hàng</h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-2">
+            <div class="card shadow-sm stat-card text-center border-start border-secondary border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Đơn mới</h6>
+                    <h3 class="fw-bold">@Model.DonMoi</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm stat-card text-center border-start border-info border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Đã xác nhận</h6>
+                    <h3 class="fw-bold text-info">@Model.DonDaXacNhan</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm stat-card text-center border-start border-warning border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Đang giao</h6>
+                    <h3 class="fw-bold text-warning">@Model.DonDangGiao</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm stat-card text-center border-start border-success border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Hoàn thành</h6>
+                    <h3 class="fw-bold text-success">@Model.DonHoanThanh</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card shadow-sm stat-card text-center border-start border-danger border-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Đã hủy</h6>
+                    <h3 class="fw-bold text-danger">@Model.DonDaHuy</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ======================= TOP 5 SẢN PHẨM ======================= -->
+    <h4 class="fw-bold mt-5 mb-3"><i class="fa-solid fa-fire text-danger"></i> Top 5 sản phẩm bán chạy</h4>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">Top 5 sản phẩm bán chạy</div>
+
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã SP</th>
+                        <th>Tên sản phẩm</th>
+                        <th class="text-center">SL bán</th>
+                        <th class="text-end">Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.TopSanPham == null || !Model.TopSanPham.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                Chưa có dữ liệu thống kê.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var sp in Model.TopSanPham)
+                        {
+                            <tr>
+                                <td>@sp.MaSP</td>
+                                <td>@sp.TenSP</td>
+                                <td class="text-center">@sp.SoLuong</td>
+                                <td class="text-end">@String.Format("{0:N0} đ", sp.DoanhThu)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ======================= BIỂU ĐỒ DOANH THU ======================= -->
+    <h4 class="fw-bold mt-5 mb-3"><i class="fa-solid fa-chart-column text-primary"></i> Biểu đồ doanh thu 6 tháng gần nhất</h4>
+
+    <div class="card shadow-sm p-3">
+        <canvas id="chartRevenue" height="120"></canvas>
+    </div>
+
+    <!-- ======================= BIỂU ĐỒ TRÒN ======================= -->
+    <h4 class="fw-bold mt-5 mb-3"><i class="fa-solid fa-chart-pie text-success"></i> Tỷ lệ trạng thái đơn hàng</h4>
+
+    <div class="card shadow-sm p-3">
+        <canvas id="chartStatus" height="120"></canvas>
+    </div>
+</div>
+
+
+<!-- ======================= SCRIPT BIỂU ĐỒ ======================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // ===== BIỂU ĐỒ DOANH THU =====
+    var ctx1 = document.getElementById('chartRevenue').getContext('2d');
+    new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: @Html.Raw(Json.Encode(Model.ThongKeThang.Select(x => x.ThangLabel))),
+            datasets: [{
+                label: 'Doanh thu',
+                data: @Html.Raw(Json.Encode(Model.ThongKeThang.Select(x => x.Revenue))),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0,123,255,0.2)',
+                borderWidth: 3,
+                tension: 0.3
+            }]
+        }
+    });
+
+    // ===== BIỂU ĐỒ TRÒN =====
+    var ctx2 = document.getElementById('chartStatus').getContext('2d');
+    new Chart(ctx2, {
+        type: 'pie',
+        data: {
+            labels: ['Mới', 'Xác nhận', 'Đang giao', 'Hoàn thành', 'Hủy'],
+            datasets: [{
+                data: [
+                    @Model.DonMoi,
+                    @Model.DonDaXacNhan,
+                    @Model.DonDangGiao,
+                    @Model.DonHoanThanh,
+                    @Model.DonDaHuy
+                ],
+                backgroundColor: ['#6c757d', '#0dcaf0', '#ffc107', '#28a745', '#dc3545']
+            }]
+        }
+    });
+</script>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="d352c28da55846bd8ac6c1d6a2db6456" Name="Diagram1" ZoomLevel="46">
+        <EntityTypeShape EntityType="e_Shopping_DBModel.Admin" Width="1.5" PointX="1.125" PointY="6.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.ChiTietDonHang" Width="1.5" PointX="10.125" PointY="6.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.DonHang" Width="1.5" PointX="7.875" PointY="5.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.KhachHang" Width="1.5" PointX="5.625" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.KhuVucGiaoHang" Width="1.5" PointX="10.125" PointY="9.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.NhomSanPham" Width="1.5" PointX="15.25" PointY="7.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.SanPham" Width="1.5" PointX="13" PointY="5.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.TaiKhoan" Width="1.5" PointX="3.5" PointY="6.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.TrangThaiDonHang" Width="1.5" PointX="5.625" PointY="10.375" IsExpanded="true" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_Admin_TK" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_CT_DH" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_CT_SP" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_DH_KV" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_DH_KH" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_DH_TrangThai" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_Khach_TK" ManuallyRouted="false" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK_SP_Nhom" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="e_Shopping_DBModel.SanPhamHinhAnh" Width="1.5" PointX="15.25" PointY="10.375" />
+        <AssociationConnector Association="e_Shopping_DBModel.FK__SanPhamHin__MaSP__60A75C0F" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

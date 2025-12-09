@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
 using eShopping_Web.Models;
-using System.Data.Entity;   // nhớ thêm namespace này ở trên cùng
+using System.Data.Entity;
+
+// 💌 THÊM DÒNG NÀY ĐỂ GỌI EMAIL SERVICE
+using eShopping_Web.Services;
 
 namespace eShopping_Web.Controllers
 {
@@ -16,7 +19,6 @@ namespace eShopping_Web.Controllers
         // ===========================
         public ActionResult ThanhToan()
         {
-            // ⭐ BẮT BUỘC KIỂM TRA ĐĂNG NHẬP ⭐
             if (Session["MaKH"] == null)
                 return RedirectToAction("DangNhap", "TaiKhoan");
 
@@ -44,9 +46,9 @@ namespace eShopping_Web.Controllers
         // ===========================
         [HttpPost]
         public ActionResult ThanhToan(int maKV, int hinhThucGiao,
-    string nguoiNhan, string diaChiNhan, string sdtNhan,
-    string loaiThe, string soThe, string ngayHetHan,
-    string chuThe, string csv)
+string nguoiNhan, string diaChiNhan, string sdtNhan,
+string loaiThe, string soThe, string ngayHetHan,
+string chuThe, string csv)
         {
             if (Session["MaKH"] == null)
                 return RedirectToAction("DangNhap", "TaiKhoan");
@@ -75,13 +77,14 @@ namespace eShopping_Web.Controllers
 
             decimal tongTien = tienHang + phi;
 
-            if (!KiemTraThe(soThe, csv, ngayHetHan,loaiThe))
+            if (!KiemTraThe(soThe, csv, ngayHetHan, loaiThe))
             {
                 ModelState.AddModelError("", "Thông tin thẻ không hợp lệ!");
                 ViewBag.KhuVuc = db.KhuVucGiaoHang.ToList();
                 return View();
             }
 
+            // Tạo đơn hàng
             var dh = new DonHang
             {
                 MaKH = (int)Session["MaKH"],
@@ -94,19 +97,17 @@ namespace eShopping_Web.Controllers
                 TienHang = tienHang,
                 PhiGiaoHang = phi,
                 TongTien = tongTien,
-
-                // ✔ Trong DB mới có cột MaTrangThai
-                MaTrangThai = 0  // 0 = Chưa thanh toán
+                MaTrangThai = 0
             };
 
             db.DonHang.Add(dh);
-            db.SaveChanges();   // FIX QUAN TRỌNG
+            db.SaveChanges();  // LƯU ĐỂ CÓ MÃ ĐƠN
 
             foreach (var item in cart)
             {
                 db.ChiTietDonHang.Add(new ChiTietDonHang
                 {
-                    MaDH = dh.MaDH,   // giờ mới có giá trị
+                    MaDH = dh.MaDH,
                     MaSP = item.MaSP,
                     SoLuong = item.SoLuong,
                     DonGia = item.DonGia
@@ -123,8 +124,30 @@ namespace eShopping_Web.Controllers
             db.SaveChanges();
             Session.Remove("GIOHANG");
 
-            return Redirect("/DatHang/ThanhCong?id=" + dh.MaDH);
+            // ================================
+            // 📩 GỬI EMAIL XÁC NHẬN ĐƠN HÀNG
+            // ================================
+            var kh = db.KhachHang.Find(dh.MaKH);
 
+            string body = EmailTemplates.OrderSuccess(
+                kh.HoTen,
+                dh.MaDH,
+                dh.TongTien
+            );
+
+            bool sent = EmailService.SendMail(
+                kh.Email,
+                $"Xác nhận đơn hàng #{dh.MaDH}",
+                body
+            );
+
+            TempData["MailStatus"] = sent
+                ? "✔ Email xác nhận đã được gửi thành công!"
+                : "⚠ Đơn hàng tạo thành công nhưng KHÔNG gửi được email xác nhận!";
+
+            // ================================
+
+            return Redirect("/DatHang/ThanhCong?id=" + dh.MaDH);
         }
 
 
@@ -135,7 +158,6 @@ namespace eShopping_Web.Controllers
         {
             soThe = soThe.Replace(" ", "");
 
-            // --- Kiểm tra độ dài số thẻ ---
             if (loaiThe == "American")
             {
                 if (soThe.Length != 15) return false;
@@ -147,7 +169,6 @@ namespace eShopping_Web.Controllers
                 if (csv.Length != 3) return false;
             }
 
-            // --- Kiểm tra ngày hết hạn ---
             DateTime ex;
 
             if (!DateTime.TryParseExact(
@@ -162,16 +183,15 @@ namespace eShopping_Web.Controllers
 
             if (ex < DateTime.Today) return false;
 
-            // --- HỢP LỆ ---
             return true;
         }
-
 
         private string MaskCard(string soThe)
         {
             if (soThe.Length < 4) return "****";
             return new string('*', soThe.Length - 4) + soThe.Substring(soThe.Length - 4);
         }
+
         // ===========================
         //  ĐƠN HÀNG CỦA TÔI
         // ===========================
@@ -208,6 +228,7 @@ namespace eShopping_Web.Controllers
 
             return View(dh);
         }
+
         public ActionResult ThanhCong(int id)
         {
             var dh = db.DonHang.Find(id);
@@ -215,7 +236,5 @@ namespace eShopping_Web.Controllers
 
             return View(dh);
         }
-
-
     }
 }

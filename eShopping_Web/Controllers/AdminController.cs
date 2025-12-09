@@ -326,7 +326,15 @@ namespace eShopping_Web.Controllers
             return RedirectToAction("SanPham");
         }
 
-
+        public ActionResult DonHang()
+        {
+            var ds = db.DonHang
+            .Include("KhachHang")
+            .OrderByDescending(d => d.NgayDat) // nếu NgayDat đúng tên
+            .ToList();
+           
+            return View(ds);
+        }
 
         public ActionResult ChiTietDonHang(int id)
         {
@@ -344,6 +352,18 @@ namespace eShopping_Web.Controllers
 
             ViewBag.ChiTiet = chiTiet;
             return View(don);
+        }
+
+        [HttpPost]
+        public ActionResult CapNhatTrangThai(int id, int trangThai)
+        {
+            var don = db.DonHang.Find(id);
+            if (don == null) return HttpNotFound();
+
+            don.MaTrangThai = trangThai;
+            db.SaveChanges();
+
+            return RedirectToAction("DonHang");
         }
 
         public ActionResult KhachHang()

@@ -39,23 +39,65 @@ namespace eShopping_Web.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            // ============================
+            // 1) Kiểm tra mật khẩu nhập lại
+            // ============================
             if (model.MatKhau != NhapLaiMatKhau)
             {
                 ModelState.AddModelError("", "Mật khẩu xác nhận không khớp!");
                 return View(model);
             }
 
-            // Kiểm tra trùng username
-            var checkUser = db.TaiKhoan.FirstOrDefault(t => t.TenDangNhap == model.TenDangNhap.Trim());
-            if (checkUser != null)
+            // ============================
+            // 2) Kiểm tra Username ký tự đặc biệt
+            // ============================
+            if (!System.Text.RegularExpressions.Regex.IsMatch(model.TenDangNhap, "^[a-zA-Z0-9_]+$"))
+            {
+                ModelState.AddModelError("", "Tên đăng nhập chỉ được chứa chữ, số và dấu gạch dưới (_).");
+                return View(model);
+            }
+
+            // ============================
+            // 3) Kiểm tra trùng Username
+            // ============================
+            if (db.TaiKhoan.Any(t => t.TenDangNhap == model.TenDangNhap.Trim()))
             {
                 ModelState.AddModelError("", "Tên đăng nhập đã tồn tại!");
                 return View(model);
             }
 
+            // ============================
+            // 4) Kiểm tra định dạng SĐT 10–11 số
+            // ============================
+            if (!System.Text.RegularExpressions.Regex.IsMatch(model.DienThoai, @"^0\d{9,10}$"))
+            {
+                ModelState.AddModelError("", "Số điện thoại phải có 10 hoặc 11 số và bắt đầu bằng 0.");
+                return View(model);
+            }
+
+            // ============================
+            // 5) Kiểm tra trùng SĐT
+            // ============================
+            if (db.KhachHang.Any(k => k.DienThoai == model.DienThoai.Trim()))
+            {
+                ModelState.AddModelError("", "Số điện thoại đã được sử dụng!");
+                return View(model);
+            }
+
+            // ============================
+            // 6) Kiểm tra trùng Email
+            // ============================
+            if (db.KhachHang.Any(k => k.Email == model.Email.Trim()))
+            {
+                ModelState.AddModelError("", "Email đã được sử dụng!");
+                return View(model);
+            }
+
+            // ============================
+            // Tiếp tục xử lý đăng ký
+            // ============================
             try
             {
-                // 1) Tạo tài khoản
                 var tk = new TaiKhoan
                 {
                     TenDangNhap = model.TenDangNhap.Trim(),
@@ -66,38 +108,38 @@ namespace eShopping_Web.Controllers
                 };
 
                 db.TaiKhoan.Add(tk);
-                db.SaveChanges(); // Lấy MaTK
+                db.SaveChanges();
 
-                // 2) Tạo khách hàng gắn đúng MaTK
                 KhachHang kh = new KhachHang
                 {
                     HoTen = model.HoTen,
                     NgaySinh = model.NgaySinh,
                     CMND = model.CMND,
                     DiaChi = model.DiaChi,
-                    DienThoai = model.DienThoai,
-                    Email = model.Email,
-                    MaTK = tk.MaTK   // *** QUAN TRỌNG ***
+                    DienThoai = model.DienThoai.Trim(),
+                    Email = model.Email.Trim(),
+                    MaTK = tk.MaTK
                 };
 
                 db.KhachHang.Add(kh);
                 db.SaveChanges();
 
-                // 3) Lưu session
+                // lưu session
                 Session["User"] = kh;
                 Session["MaKH"] = kh.MaKH;
                 Session["TenKH"] = kh.HoTen;
-
                 Session["UserPhone"] = kh.DienThoai;
                 Session["UserEmail"] = kh.Email;
                 Session["UserAddress"] = kh.DiaChi;
 
+                // ====== THÔNG BÁO ĐĂNG KÝ THÀNH CÔNG ======
+                TempData["SuccessRegister"] = "🎉 Đăng ký thành công! Chào mừng " + kh.HoTen + "!";
 
                 return RedirectToAction("Index", "TrangChu");
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", "Lỗi hệ thống: " + ex.InnerException?.Message ?? ex.Message);
+                ModelState.AddModelError("", "Lỗi hệ thống: " + (ex.InnerException?.Message ?? ex.Message));
                 return View(model);
             }
         }

@@ -159,8 +159,11 @@
     <h4 class="fw-bold mt-5 mb-3"><i class="fa-solid fa-chart-pie text-success"></i> Tỷ lệ trạng thái đơn hàng</h4>
 
     <div class="card shadow-sm p-3">
-        <canvas id="chartStatus" height="120"></canvas>
+        <div class="chart-container">
+            <canvas id="chartStatus"></canvas>
+        </div>
     </div>
+
 </div>
 
 
@@ -204,3 +207,15 @@
         }
     });
 </script>
+<style>
+    .chart-container {
+        width: 380px; /* giới hạn chiều ngang */
+        height: 380px; /* giới hạn chiều cao */
+        margin: 0 auto; /* căn giữa */
+    }
+
+    #chartStatus {
+        max-width: 100% !important;
+        max-height: 100% !important;
+    }
+</style>

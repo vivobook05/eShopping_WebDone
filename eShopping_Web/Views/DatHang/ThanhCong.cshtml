@@ -4,7 +4,7 @@
 @{
     ViewBag.Title = "Đặt hàng thành công";
 
-    decimal tongTien = Model.TongTien ;
+    decimal tongTien = Model.TongTien;
     string khuVuc = Model.KhuVucGiaoHang != null ? Model.KhuVucGiaoHang.TenKhuVuc : "";
     string hinhThucGiao = Model.HinhThucGiao == 1
         ? "Giao thường"
@@ -13,6 +13,7 @@
 
 <div class="container my-5">
     <div class="order-success-card shadow-lg border-0 mx-auto">
+
         <!-- HEADER -->
         <div class="order-success-header text-white d-flex align-items-center">
             <div class="me-3">
@@ -28,7 +29,17 @@
 
         <!-- BODY -->
         <div class="order-success-body p-4 p-md-5">
+
+            <!-- ⭐ THÔNG BÁO TRẠNG THÁI EMAIL -->
+            @if (TempData["MailStatus"] != null)
+            {
+                <div class="alert alert-info mt-3">
+                    @TempData["MailStatus"]
+                </div>
+            }
+
             <div class="row g-4">
+
                 <!-- THÔNG TIN ĐƠN HÀNG -->
                 <div class="col-lg-6">
                     <h5 class="fw-bold mb-3">
@@ -44,19 +55,24 @@
                                 </a>
                             </span>
                         </div>
+
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Ngày đặt:</span>
                             <span>@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
                         </div>
+
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Hình thức giao:</span>
                             <span>@hinhThucGiao</span>
                         </div>
+
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Khu vực giao:</span>
                             <span>@khuVuc</span>
                         </div>
+
                         <hr />
+
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="fw-bold fs-5">Tổng tiền:</span>
                             <span class="fw-bold fs-4 text-danger">
@@ -65,9 +81,11 @@
                         </div>
                     </div>
 
+                    <!-- THÔNG TIN GIAO HÀNG -->
                     <h6 class="fw-bold mb-2">
                         <i class="fa-solid fa-location-dot me-1"></i> Thông tin giao hàng
                     </h6>
+
                     <div class="info-box">
                         <p class="mb-1"><strong>Người nhận:</strong> @Model.NguoiNhan</p>
                         <p class="mb-1"><strong>SĐT:</strong> @Model.SDTNhan</p>
@@ -75,7 +93,7 @@
                     </div>
                 </div>
 
-                <!-- SẢN PHẨM ĐÃ MUA -->
+                <!-- DANH SÁCH SẢN PHẨM -->
                 <div class="col-lg-6">
                     <h5 class="fw-bold mb-3">
                         <i class="fa-solid fa-cart-shopping me-1"></i> Sản phẩm đã mua
@@ -97,9 +115,7 @@
                                     <tr>
                                         <td>@ct.SanPham.TenSP</td>
                                         <td class="text-center">@ct.SoLuong</td>
-                                        <td class="text-end">
-                                            @String.Format("{0:N0} đ", ct.DonGia)
-                                        </td>
+                                        <td class="text-end">@String.Format("{0:N0} đ", ct.DonGia)</td>
                                         <td class="text-end fw-bold text-danger">
                                             @String.Format("{0:N0} đ", ct.DonGia * ct.SoLuong)
                                         </td>
@@ -110,7 +126,7 @@
                     </div>
 
                     <div class="small text-muted mt-2">
-                        * Đơn hàng sẽ được xác nhận và giao trong thời gian sớm nhất.
+                        * Đơn hàng sẽ được giao trong thời gian sớm nhất.
                         Bạn có thể xem lại chi tiết trong mục <strong>Đơn hàng của tôi</strong>.
                     </div>
                 </div>
@@ -135,12 +151,12 @@
         border-radius: 20px;
         overflow: hidden;
         background: #ffffff;
-        animation: fadeInUp .4s ease-out;
+        animation: fadeInUp .5s ease-out;
     }
 
     .order-success-header {
-        padding: 18px 28px;
-        background: linear-gradient(90deg, #198754, #1c935e);
+        padding: 20px 28px;
+        background: linear-gradient(90deg, #198754, #24a76b);
     }
 
     .check-icon-wrap {
@@ -165,24 +181,33 @@
         border-radius: 14px;
         padding: 14px 16px;
         border: 1px solid #e3e6ef;
+        transition: .2s ease;
     }
+
+        .info-box:hover {
+            border-color: #c7ccd6;
+        }
 
     .order-link {
         text-decoration: none;
         color: #0d6efd;
     }
-    .order-link:hover {
-        text-decoration: underline;
-    }
+
+        .order-link:hover {
+            text-decoration: underline;
+        }
 
     keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(15px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
     }
 </style>

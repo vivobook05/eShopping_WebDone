@@ -119,7 +119,8 @@
                     <div class="product-box h-100" style="width:100%; margin:0;">
                         <div class="sale-badge">NEW</div>
 
-                        <img class="prod-img" src="@sp.HinhAnh" alt="@sp.TenSP" style="width: 100%; height: 200px; object-fit: contain;" />
+                        <img class="prod-img" src="@sp.HinhAnh" alt="@sp.TenSP"
+                             style="width: 100%; height: 200px; object-fit: contain;" />
 
                         <div class="prod-name text-truncate px-2">@sp.TenSP</div>
 
@@ -152,6 +153,9 @@
 
 </div>
 
+<!-- =============================
+     SLIDER SCRIPT
+     ============================= -->
 <script>
     const slider = document.querySelector('.mini-slider-wrapper');
     const prevBtn = document.querySelector('.prev-btn');
@@ -163,9 +167,47 @@
     }
 </script>
 
+<!-- =============================
+     LOAD SWEETALERT + JQUERY
+     ============================= -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- ================================================
+     ⭐ TOAST ĐĂNG KÝ THÀNH CÔNG (ĐÃ FIX CHẮC CHẮN CHẠY)
+     ================================================ -->
+@if (TempData["SuccessRegister"] != null)
+{
+    <script>
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 2500,
+            timerProgressBar: true,
+            background: '#1c1c1c',
+            color: '#ffffff',
+            iconColor: '#ff4444',
+            customClass: { popup: 'eshop-toast' }
+        });
+
+        Toast.fire({
+            icon: 'success',
+            title: '🎉 Đăng ký thành công!'
+        });
+    </script>
+
+    <style>
+        .eshop-toast {
+            border-left: 4px solid #ff4444 !important;
+            border-radius: 8px !important;
+        }
+    </style>
+}
+
+<!-- =============================
+     THÊM GIỎ HÀNG
+     ============================= -->
 <script>
     $(document).ready(function () {
         $('body').on('click', '.btn-them-gio', function (e) {
@@ -178,8 +220,6 @@
                 data: { maSP: id },
                 success: function (res) {
                     if (res.status) {
-
-                        // TOAST thông báo
                         Swal.fire({
                             toast: true,
                             position: 'top-end',
@@ -187,13 +227,8 @@
                             title: res.message,
                             showConfirmButton: false,
                             timer: 1800,
-                            timerProgressBar: true,
-                            didOpen: (toast) => {
-                                toast.addEventListener('mouseenter', Swal.stopTimer)
-                                toast.addEventListener('mouseleave', Swal.resumeTimer)
-                            }
+                            timerProgressBar: true
                         });
-
                     } else {
                         Swal.fire('Lỗi', res.message, 'error');
                     }
